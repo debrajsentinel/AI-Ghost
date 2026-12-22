@@ -16,13 +16,15 @@ concurrency:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    # Render's free instance can cold-start. Allow bounded retries without
+    # allowing overlapping dispatches (the concurrency group above serializes them).
+    timeout-minutes: 6
     steps:
       - name: Request short-lived GitHub OIDC token
         id: oidc
         shell: bash
         run: |
-          response="$(curl --fail --silent --show-error --max-time 20 \
+          response="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 20 \
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=ghost-ai-scheduler")"
           token="$(jq -r '.value // empty' <<< "$response")"
@@ -33,11 +35,16 @@ jobs:
           echo "::add-mask::$token"
           echo "token=$token" >> "$GITHUB_OUTPUT"
 
-      - name: Dispatch due tasks
+      - name: Dispatch due tasks (retry transient Render availability failures)
         env:
           SCHEDULER_OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
         run: |
-          curl --fail --silent --show-error --max-time 150 \
+          curl --fail --silent --show-error \
+            --connect-timeout 15 \
+            --max-time 150 \
+            --retry 8 \
+            --retry-delay 10 \
+            --retry-max-time 240 \
             -X POST "https://ghost-ai-omkf.onrender.com/internal/scheduler/dispatch" \
             -H "Authorization: Bearer $SCHEDULER_OIDC_TOKEN" \
             -H "Accept: application/json"
