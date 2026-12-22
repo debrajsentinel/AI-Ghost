@@ -5,10 +5,10 @@
 GHOST AI is a modular research workspace built with React, TypeScript, Vite, and Express. Its goal is to help users investigate questions rigorously—not to present generated text as verified truth.
 
 **Production:** https://ghost-ai-omkf.onrender.com  
-**Repository:** https://github.com/Debrajdutta-Developer/Ghost-AI  
+**Repository:** https://github.com/debrajsentinel/AI-Ghost  
 **Android:** APK packaging is not included in this release yet. Until a signed APK is published, Android users can open the production URL in Chrome and use **Add to Home screen** where supported.  
 **License:** MIT — see [LICENSE](LICENSE). You may use, modify and redistribute this project under the license terms.
-**Status reviewed:** 15 December 2026
+**Status reviewed:** 22 December 2026
 
 ---
 
