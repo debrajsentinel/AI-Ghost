@@ -1,5 +1,14 @@
 # GHOST AI — Implementation Status
 
+## Release review update (2026-12-22)
+
+- PR #52 (`feat/byoc-render-vercel-readonly`) adds the server-side chat inference path and owner-scoped, read-only Render/Vercel inventory connectors. Its original CI run passed; the latest CI run after documentation correction is still in progress. The PR remains draft and is not deployed.
+- PR #53 (`fix/scheduler-dispatch-retry-2026-12-22`) adds bounded retries for transient Render availability failures in scheduled dispatch. Validation, GPT-candidate and Python-learning jobs have passed; PostgreSQL integration is still running. The PR is not merged.
+- Production Render service `ghost-ai` is on the Free plan and currently has no configured health-check path. The latest scheduled dispatch obtained its GitHub OIDC token successfully but received HTTP 502 from the Render dispatch endpoint. This confirms backend availability failure at request time; the exact Render-side cause has not yet been established.
+- No production environment variables, database migrations, service plans, or deployments were changed during this review.
+- Do not mark scheduled dispatch as operational until a post-merge run succeeds and the backend logs/health endpoint confirm normal operation.
+- Keep Cloud-Mesh production activation, migration 017, and provider credential onboarding behind explicit owner approval. Render/Vercel connectors remain code-only until a staging Worker and its required bindings are verified.
+
 **Last reviewed:** 2026-12-13  
 **Review basis:** repository feature branch, CI, Cloud-Mesh staging deployment, Render frontend deployment, provider adapters and deployment runbook.  
 **Rule:** this file records verified implementation, not roadmap intent.
